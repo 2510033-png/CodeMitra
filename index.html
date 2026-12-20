@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CodeMitra – AI C Programming Tutor</title>
+<meta name="claude:search" content="CodeMitra is a chatbot tutor that teaches C programming to beginners. You type a question or tap a topic to get a simple explanation with code, then take a short quiz and track your score. Looks like a clean messaging app. Related: AI tutor, learning assistant, Quality Education SDG 4 project.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4fb;--card:#fff;--ink:#1f1b2e;--mut:#6b6580;--pri:#5b2a86;--pri2:#7d4bb0;--me:#5b2a86;--meink:#fff;--code:#1f1b2e;--codeink:#e9e2f7;--ok:#1f8a4c;--bad:#c0392b;--bd:#e2dcef;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14111c;--card:#1e1a2b;--ink:#eee9f8;--mut:#a69fba;--pri:#a47ad6;--pri2:#8e5fc4;--me:#6a3a9c;--meink:#fff;--code:#0e0b15;--codeink:#e9e2f7;--bd:#342d48;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14111c;--card:#1e1a2b;--ink:#eee9f8;--mut:#a69fba;--pri:#a47ad6;--pri2:#8e5fc4;--me:#6a3a9c;--meink:#fff;--code:#0e0b15;--codeink:#e9e2f7;--bd:#342d48;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:720px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+header{padding:12px 16px;background:var(--pri);color:#fff;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:18px}header small{display:block;opacity:.85;font-size:12px}
+#score{font-size:13px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:99px}
+#chat{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 13px;border-radius:16px;background:var(--card);border:1px solid var(--bd);overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:var(--me);color:var(--meink);border-color:transparent}
+.m pre{background:var(--code);color:var(--codeink);padding:10px;border-radius:10px;overflow-x:auto;font-size:13px;margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button.c{font:inherit;font-size:14px;padding:6px 12px;border-radius:99px;border:1px solid var(--pri);background:transparent;color:var(--pri);cursor:pointer}
+button.c:disabled{opacity:.6}button.ok{border-color:var(--ok);color:var(--ok)}button.bad{border-color:var(--bad);color:var(--bad)}
+#bar{display:flex;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--bd)}
+#in{flex:1;font:inherit;padding:10px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);min-width:0}
+#go{font:inherit;border:0;background:var(--pri);color:#fff;padding:0 18px;border-radius:99px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div><b>CodeMitra 🎓</b><small>AI tutor for C programming · SDG 4 Quality Education</small></div><span id="score">Score 0/0</span></header>
+<div id="chat" aria-live="polite"></div>
+<div id="bar"><input id="in" placeholder="Ask about pointers, arrays, loops…" autocomplete="off"><button id="go">Send</button></div>
+</div>
+<script>
+const KB=[
+{id:"variables",t:"Variables & data types",k:"variable variables data type types int float char double declare",a:"A variable is a named box in memory. In C you must declare its type first: int (whole numbers), float/double (decimals), char (one character).",c:"int age = 18;\nfloat gpa = 8.5;\nchar grade = 'A';\nprintf(\"%d %.1f %c\", age, gpa, grade);"},
+{id:"ifelse",t:"if–else decisions",k:"if else condition decision conditional switch branch",a:"if–else lets your program choose a path. The condition in () is true if it is non-zero.",c:"if (marks >= 40) printf(\"Pass\");\nelse printf(\"Fail\");"},
+{id:"loops",t:"Loops",k:"loop loops for while do repeat iterate iteration",a:"Loops repeat code. Use for when you know how many times, while when you repeat until a condition fails.",c:"for (int i = 1; i <= 5; i++) {\n  printf(\"%d \", i);\n}"},
+{id:"arrays",t:"Arrays",k:"array arrays index indices elements 2d matrix",a:"An array stores many values of the same type in a row. Indexes start at 0, so an array of size 5 has indexes 0 to 4.",c:"int a[5] = {10, 20, 30, 40, 50};\nprintf(\"%d\", a[2]); // 30"},
+{id:"strings",t:"Strings",k:"string strings char array strlen null terminator gets scanf text",a:"A string in C is a char array that ends with the null character '\\0'. Use string.h functions like strlen and strcpy.",c:"char name[] = \"Asha\";\nprintf(\"%s has %d letters\", name, strlen(name));"},
+{id:"functions",t:"Functions",k:"function functions return parameter argument call void prototype",a:"A function is a reusable block of code. It can take parameters and return a value.",c:"int square(int x) {\n  return x * x;\n}\nprintf(\"%d\", square(4)); // 16"},
+{id:"pointers",t:"Pointers",k:"pointer pointers address & * dereference memory",a:"A pointer stores the memory address of another variable. & gives the address, * reads the value at an address.",c:"int x = 10;\nint *p = &x;\nprintf(\"%d\", *p); // 10\n*p = 20;           // x is now 20"},
+{id:"malloc",t:"Dynamic memory (malloc/free)",k:"malloc free calloc dynamic heap allocation leak memory",a:"malloc asks the heap for memory while the program runs. Always free() it afterwards, or you get a memory leak.",c:"int *p = malloc(5 * sizeof(int));\nif (p == NULL) return 1;\nfree(p);"},
+{id:"structs",t:"Structures",k:"struct structure structures typedef member record",a:"A struct groups different types under one name, like a record for a student.",c:"struct Student { char name[20]; int roll; };\nstruct Student s = {\"Ravi\", 7};\nprintf(\"%d\", s.roll);"},
+{id:"recursion",t:"Recursion",k:"recursion recursive factorial base case fibonacci",a:"Recursion is when a function calls itself. Every recursive function needs a base case to stop.",c:"int fact(int n) {\n  if (n <= 1) return 1; // base case\n  return n * fact(n - 1);\n}"}
+];
+const Q=[
+{q:"What is the index of the first element in a C array?",o:["0","1","-1"],a:0,t:"arrays"},
+{q:"Which operator gives the address of a variable?",o:["*","&","#"],a:1,t:"pointers"},
+{q:"Which function releases memory taken by malloc?",o:["delete()","remove()","free()"],a:2,t:"malloc"},
+{q:"How does a C string end?",o:["'\\n'","'\\0'","'.'"],a:1,t:"strings"},
+{q:"Which loop is best when you know the number of repeats?",o:["for","switch","goto"],a:0,t:"loops"},
+{q:"A recursive function must have a…",o:["pointer","base case","struct"],a:1,t:"recursion"},
+{q:"Which type stores a decimal number?",o:["int","char","float"],a:2,t:"variables"},
+{q:"Which symbol is used to read the value at a pointer's address?",o:["&","*","%"],a:1,t:"pointers"},
+{q:"How many times does for(int i=0;i<3;i++) run?",o:["2","3","4"],a:1,t:"loops"},
+{q:"Which keyword sends a value back from a function?",o:["return","break","goto"],a:0,t:"functions"},
+{q:"Which keyword groups different data types together?",o:["array","struct","union all"],a:1,t:"structs"},
+{q:"What does the condition in an if statement need to be, to run the block?",o:["Zero","Non-zero (true)","Negative"],a:1,t:"ifelse"}
+];
+const chat=document.getElementById("chat"),inp=document.getElementById("in");
+let right=0,total=0,qi=0;
+try{const s=JSON.parse(localStorage.getItem("cm_score")||"null");if(s){right=s.r;total=s.t}}catch(e){}
+function upd(){document.getElementById("score").textContent="Score "+right+"/"+total;try{localStorage.setItem("cm_score",JSON.stringify({r:right,t:total}))}catch(e){}}
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function add(html,me){const d=document.createElement("div");d.className="m"+(me?" me":"");d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function chips(d,items){const w=document.createElement("div");w.className="chips";items.forEach(([l,f])=>{const b=document.createElement("button");b.className="c";b.textContent=l;b.onclick=f;w.appendChild(b)});d.appendChild(w);chat.scrollTop=chat.scrollHeight}
+function menu(){const d=add("Pick a topic or just type your doubt:");chips(d,KB.slice(0,10).map(x=>[x.t,()=>{add(esc(x.t),1);teach(x)}]).concat([["📝 Quiz me",()=>{add("Quiz me",1);quiz()}]]))}
+function teach(x){const d=add("<b>"+x.t+"</b><br>"+x.a+"<pre>"+esc(x.c)+"</pre>");chips(d,[["📝 Quiz me",()=>{add("Quiz me",1);quiz(x.id)}],["Another topic",()=>{add("Another topic",1);menu()}]])}
+function quiz(topic){window.seen=window.seen||[];let q=Q.find(x=>x.t===topic&&!window.seen.includes(x));if(!q){let left=Q.filter(x=>!window.seen.includes(x));if(!left.length){window.seen=[];left=Q.filter(x=>x!==window.last)}q=left[Math.floor(Math.random()*left.length)]}window.seen.push(q);window.last=q;const d=add("<b>Quiz:</b> "+esc(q.q));const bs=[];
+chips(d,q.o.map((o,i)=>[o,()=>{bs.forEach(b=>b.disabled=true);total++;const good=i===q.a;if(good)right++;bs[i].classList.add(good?"ok":"bad");bs[q.a].classList.add("ok");upd();const r=add(good?"✅ Correct! Well done.":"❌ Not quite. The answer is <b>"+esc(q.o[q.a])+"</b>.");chips(r,[["Next question",()=>quiz()],["Review topic",()=>{const k=KB.find(x=>x.id===q.t);teach(k)}]])}]));
+d.querySelectorAll("button").forEach(b=>bs.push(b))}
+function words(s){return s.toLowerCase().replace(/[^a-z0-9&*\s]/g," ").split(/\s+/).filter(Boolean)}
+function match(text){const w=words(text);let best=null,sc=0;KB.forEach(x=>{const kw=x.k.split(" ");let s=0;w.forEach(t=>{if(kw.includes(t))s+=2;else if(t.length>3&&kw.some(k=>k.startsWith(t)||t.startsWith(k)))s+=1});if(s>sc){sc=s;best=x}});return sc>0?best:null}
+function reply(text){const t=text.toLowerCase();
+if(/^(hi|hello|hey|namaste)\b/.test(t)){add("Namaste! 👋 Ready to learn some C?");return menu()}
+if(/\b(thanks|thank you)\b/.test(t))return add("You're welcome! Keep practising 💪");
+if(/\b(quiz|test me|practice)\b/.test(t))return quiz();
+if(/\b(score|progress)\b/.test(t))return add("You have answered "+right+" of "+total+" quiz questions correctly.");
+if(/\b(topics|menu|help)\b/.test(t))return menu();
+const x=match(text);if(x)return teach(x);
+const d=add("Sorry, I couldn't understand that yet 🙏 I can explain basic C topics. Try one of these:");chips(d,[["Pointers",()=>{add("Pointers",1);teach(KB.find(k=>k.id==="pointers"))}],["Loops",()=>{add("Loops",1);teach(KB.find(k=>k.id==="loops"))}],["All topics",()=>{add("All topics",1);menu()}]])}
+function send(){const v=inp.value.trim();if(!v)return;inp.value="";add(esc(v),1);setTimeout(()=>reply(v),250)}
+document.getElementById("go").onclick=send;inp.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+add("Welcome to <b>CodeMitra</b>, your friendly C programming tutor! 🎓<br>Ask me any doubt, or take a quiz to test yourself.");menu();upd();
+</script>
+</body>
+</html>
